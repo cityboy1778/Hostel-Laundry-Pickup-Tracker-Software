@@ -15,14 +15,15 @@ Consider a simple example. A student drops off five shirts and two trousers on M
 
 The proposed solution is a small website for one laundry vendor serving Babcock students. The vendor records an order when the clothes arrive, gives the student a numbered receipt, and updates its progress. The student can open the receipt later to check the item list, balance, and collection estimate.
 
-Here, “pickup” means collecting finished clothes at the vendor's location. The first version will not arrange deliveries or collect laundry from hostel rooms.
+The first version covers counter service and scheduled hostel pickup and return by the participating vendor. Hostel handovers take place at agreed common collection points, not individual rooms. Students can see agreed pickup and return windows, changes, and completed handovers. The vendor handles transport; the website records the arrangements and progress.
 
 ## 2. The problem worth solving
 
 The main problem is the uncertainty between dropping clothes off and collecting them. A student should be able to answer three ordinary questions without starting a fresh conversation each time:
 
 - What did I hand over?
-- Is it ready, and if not, when should I come back?
+- When will the vendor pick it up, and when should I expect it back?
+- Is it ready for counter collection or the scheduled hostel return?
 - How much do I still owe?
 
 The vendor needs the same information, especially when another attendant takes over. A record that only says “one bag” may identify a transaction, but it gives little help if the contents are disputed.
@@ -33,8 +34,9 @@ The aim is to make each order easier to follow. The website will still depend on
 
 ## 3. Research and what it tells us
 
-The research for this document consists of documentation from existing babcock laundry businesses and a number of babcock boys hostel students some which said
-1. Hebrom kanu: "the timing between when the clothes and picked and dropped are sometimes inconsistent causing clothes to pile up and cost more money"
+The main inspiration and documentation for this project came from existing Babcock laundry businesses, supported by feedback from students in Babcock boys' hostels. Further research came from external sources, including the Coin Laundry Association, CleanCloud, and Laundryheap, to understand receipt handling, order tracking, and complaint management. The student feedback included the following:
+
+1. Hebron kanu: "the timing between when the clothes and picked and dropped are sometimes inconsistent causing clothes to pile up and cost more money"
 2. Olokodana muhammed: "some of my clothes get lost and cant even be found later and nothings done to stop it from happening gain, its just give and pray"
 3. Abubakar sijibomi: " clothes get mixed up and its annoying"
 
@@ -48,7 +50,7 @@ The useful lesson is straightforward: the customer record and the physical bundl
 
 CleanCloud documents a process that separates item detailing, cleaning, and ready orders. It supports due-date filters, item notes, and customer or bag labels. CleanCloud order-management guide
 
-This matters because the project is not claiming to invent laundry tracking. The question is whether a small version fits a particular vendor's needs. our proposed first version borrows the basic separation between receiving, cleaning, and readiness, while leaving out delivery management and other features that do not help at a single collection point.
+This matters because the project is not claiming to invent laundry tracking. The question is whether a small version fits a particular vendor's needs. Our proposed first version borrows the basic separation between receiving, cleaning, and readiness, and adds simple hostel pickup and return schedules. Route planning and live driver tracking remain outside the scope.
 
 CleanCloud's documentation explains its features; it does not prove that this project would reduce delays. That needs to be measured during a pilot but is not the point of this document.
 
@@ -60,7 +62,7 @@ For our project, that suggests two decisions. First, count and agree the items w
 
 These are documented business practices, not evidence of how often items go missing at Babcock. The vendor's complaint procedure will also need to be agreed separately.
 
-### 3.5 Decisions taken from the research
+### 3.4 Decisions taken from the research
 
 | Evidence or concern | Decision for the first version |
 |---|---|
@@ -68,7 +70,7 @@ These are documented business practices, not evidence of how often items go miss
 | Receiving, cleaning, and readiness are different steps. | Use a few clear statuses rather than one vague “processing” label. |
 | A dispute may require the original item list. | Preserve accepted quantities and record later corrections. |
 | A record can be useful even without an app. | Keep a numbered paper fallback and test whether the website adds enough value. |
-| Local availability does not demonstrate local dissatisfaction. | Measure the actual problems before expanding beyond one vendor. |
+| Student feedback describes inconsistent pickup and return timing. | Record agreed handover windows, delays, and actual handover times. |
 
 The biggest unanswered question is whether the vendor will keep the record current during a busy day. The pilot must test that as seriously as student interest.
 
@@ -85,14 +87,15 @@ The biggest unanswered question is whether the vendor will keep the record curre
 The first version should:
 
 1. Give each accepted order a receipt both sides can inspect.
-2. Make the latest recorded status and collection estimate visible to the student.
+2. Make the latest status, expected-ready time, and agreed pickup and return windows visible to the student.
 3. Help the vendor find orders that are overdue or waiting for collection.
 4. Record payment and collection without losing the earlier history.
 5. Keep a clear record when an item count or price is disputed.
 
 ### Included in the MVP
 
-- One vendor and one collection location.
+- One vendor, its counter, and agreed hostel collection points.
+- Confirmed pickup and return windows, delay explanations, and actual handover times.
 - Student accounts linked to their own orders.
 - Staff accounts with role-based access.
 - Per-item order entry, quantities, service type, and agreed prices.
@@ -105,7 +108,7 @@ The first version should:
 
 ### Not included
 
-Online payments, delivery riders, live location tracking, multiple vendors, subscriptions, loyalty points, public reviews, automatic compensation, washing-machine integration, or AI features.
+Online payments, a separate delivery-rider service, route planning, live location tracking, multiple vendors, subscriptions, loyalty points, public reviews, automatic compensation, washing-machine integration, or AI features.
 
 The first version supports item-priced services. Weight-based pricing and partial collection are deferred so that the initial counting and collection rules remain clear.
 
@@ -114,7 +117,8 @@ The first version supports item-priced services. Weight-based pricing and partia
 | User | Need | Reason |
 |---|---|---|
 | Student | See the items and quantities on my receipt. | I can check that the handover was recorded correctly. |
-| Student | See whether my order is ready and when it was last updated. | I can decide when to visit the vendor. |
+| Student | See whether my order is ready and when it was last updated. | I can plan counter collection or hostel return. |
+| Student | See agreed pickup and return windows and changes. | I know when to have my clothes ready and when to expect them back. |
 | Student | See my agreed total and outstanding balance. | I know what I still need to pay. |
 | Student | Report a missing or incorrect item against my order. | The complaint stays connected to the original record. |
 | Attendant | Create an order without retyping unnecessary details. | Recording the order does not hold up the queue. |
@@ -124,35 +128,39 @@ The first version supports item-priced services. Weight-based pricing and partia
 
 ## 7. How an order moves through the service
 
-### Step 1: Receive and count
+### Step 1: Arrange the handover
 
-The student and attendant count the clothes together. The attendant records each item category, quantity, service, and identifying description where needed. “Blue long-sleeved shirt” is more useful than “shirt” when an item needs separate identification. Optional condition notes capture visible issues discussed at handover.
+For hostel service, the student requests a pickup window at an agreed common collection point. The vendor confirms it or proposes another time based on capacity. A request becomes a booking only when accepted. Students can cancel before pickup. Missed appointments are recorded and rescheduled, not marked received. Counter customers proceed directly to handover.
+
+### Step 2: Receive and count
+
+At the counter or hostel collection point, the student and attendant count the clothes together. The actual handover time is recorded; only then is the order marked received. The attendant records each item category, quantity, service, and identifying description where needed. “Blue long-sleeved shirt” is more useful than “shirt” when an item needs separate identification. Optional condition notes capture visible issues discussed at handover.
 
 The student reviews the count, total price, and expected-ready date on the screen. The attendant records that the student confirmed the details. This confirmation means the attendant has shown the details to the student and recorded their agreement.
 
-### Step 2: Issue the receipt
+### Step 3: Issue the receipt
 
 Saving the confirmed order creates a unique receipt number and a student-visible record. The same reference is attached to the laundry bundle. If items leave the bundle during cleaning, the vendor must maintain a physical identification method. A website alone cannot keep separated garments matched to their owners.
 
-The receipt includes the vendor's collection location, item list, total, payment recorded, balance, expected-ready date, and current status. It does not expose another customer's information.
+The receipt includes the service mode, handover location, item list, total, payment recorded, balance, expected-ready time, and current status. Hostel orders also show a confirmed return window starting after the expected-ready time. It does not expose another customer's information.
 
-### Step 3: Update progress
+### Step 4: Update progress
 
 The attendant changes the order from received to cleaning when work begins. “Cleaning” covers washing, drying, ironing, and packing in the MVP. The student mainly needs to know whether to come for collection. Asking the attendant to update every washing and ironing step would add more work than the first version needs.
 
-If the expected date changes, the attendant enters a revised date and a short reason. The earlier date stays in the history. A revised estimate must not erase evidence that the original promise was missed.
+If the expected-ready time or a confirmed handover window changes, the attendant records the new time and a reason. Revised hostel windows require student acknowledgement and remain marked awaiting confirmation until acknowledged. The earlier date stays in the history. A revised estimate must not erase evidence that the original promise was missed.
 
-### Step 4: Mark ready
+### Step 5: Mark ready
 
 Before marking the order ready, the attendant checks the packed items against the receipt. An unresolved missing item prevents the order from being marked ready as a complete order. The student sees the updated status when viewing or refreshing their order page.
 
 For now, students check the order page themselves. It shows when the attendant last updated it, so an old entry is not mistaken for a live report. Automatic messages can be considered after the basic workflow has been tested.
 
-### Step 5: Collect
+### Step 6: Return or collect
 
-At collection, the attendant finds the order, checks the student's single-use collection code, and counts the returned items with the student. Any outstanding balance is settled directly with the vendor and recorded. The attendant can mark the order collected only when the full count is confirmed, the balance is zero, and no handover discrepancy remains unresolved.
+At counter collection or hostel return, the attendant finds the order, checks the student's single-use collection code, and counts the returned items with the student. Any outstanding balance is settled directly with the vendor and recorded. The attendant can mark the order collected only when the full count is confirmed, the balance is zero, and no handover discrepancy remains unresolved.
 
-If the student cannot access their code, the manager can use a documented identity check and record an override with a reason. Knowing a receipt number alone is not enough to collect clothes.
+If the student cannot access their code, the manager can use a documented identity check and record an override with a reason. Knowing a receipt number alone is not enough to collect clothes. Collected means handed back to the student at either location. Dispatch for return does not count as collection. A missed return leaves the order ready and requires a new agreed window.
 
 ## 8. Requirements and how we will check them
 
@@ -171,12 +179,16 @@ If the student cannot access their code, the manager can use a documented identi
 | FR-11 | Keep an issue record. | A student can submit a missing-item, wrong-item, damage, or payment concern against their order, including after collection. |
 | FR-12 | Search operational records. | Staff can search receipts and filter by status, overdue state, expected date, and open issues. |
 | FR-13 | Cancel without erasing custody history. | Only a manager can cancel a received order, after recording return of the items and refund of any recorded payment. Orders already in cleaning follow the issue-resolution process. |
+| FR-14 | Manage hostel appointments. | Store confirmed pickup and return windows and the common collection point. Reject bookings above the vendor's configured window capacity. A cancelled or missed pickup must not mark clothes received. |
+| FR-15 | Track handover changes. | Preserve original and revised windows, reasons, student acknowledgement, and actual handover times. Display overdue handovers separately from overdue cleaning. |
 
 Collection confirms a handover. It does not prevent a student from reporting a problem discovered afterwards or automatically resolve an existing complaint.
 
 ## 9. Order states and exceptions
 
-The normal path is:
+Hostel appointments move from requested to confirmed, then fulfilled at pickup, cancelled, or missed. Rescheduling preserves the earlier appointment history. These states are separate from the laundry order.
+
+After clothes are physically received, the normal order path is:
 
 `Received -> Cleaning -> Ready -> Collected`
 
@@ -205,6 +217,7 @@ The choice of programming language comes later. First, the team needs to agree o
 |---|---|
 | User | Internal ID, name, verified login contact, role, active status |
 | Order | Receipt number, customer ID, status, agreed total, original and current expected-ready times, creation and collection times |
+| Appointment | Customer ID, linked order ID after receipt, service mode, common collection point, requested and confirmed windows, revisions, student acknowledgement, appointment status, actual handover times |
 | Order item | Order ID, category, description, service, quantity, accepted unit price, condition note |
 | Payment entry | Order ID, amount, method, received/refunded/reversed type, staff member, timestamp, related original entry if reversed |
 | Order event | Order ID, action, previous and new values where relevant, actor, timestamp, reason |
@@ -220,7 +233,7 @@ Student contact details and collection codes must not appear on publicly visible
 - **Phone usability:** receiving an order and viewing a receipt must work on a 360-pixel-wide screen without horizontal scrolling.
 - **Speed:** target a response within two seconds for 95% of order-detail requests under a test of 20 concurrent users, excluding the user's network delay. This is a proposed test target, not an achieved result.
 - **Clarity:** status labels must use words, not colour alone. Forms need visible labels and errors beside the relevant field.
-- **Data minimisation:** collect a name and necessary login contact. Matric numbers, identity-card photographs, and hostel room numbers are unnecessary for collection at the vendor's location.
+- **Data minimisation:** collect a name and necessary login contact. For hostel service, store only the agreed common collection point. Matric numbers, identity-card photographs, and individual hostel room numbers are unnecessary.
 - **Protection:** use secure connections, protected sessions, rate-limited authentication and code attempts, and securely hashed passwords if password login is used.
 - **Retention:** proposed policy is to retain identifiable order records for 90 days after collection or cancellation, extending only relevant records while an issue remains open. Explain the approved policy before launch and apply deletion to backup copies within the documented backup cycle.
 - **Recovery:** take a daily restricted backup during the pilot and test restoration before launch. Record any manual receipts needed to reconstruct orders after an outage.
@@ -236,6 +249,7 @@ A four-week pilot with one willing vendor should assess whether the tracker help
 | Student use | Orders viewed by the customer before collection divided by eligible pilot orders. | At least 60%. |
 | Readiness accuracy | Orders marked ready that pass the full-item check at collection divided by ready orders collected. | At least 95%. |
 | Repeat enquiries | Readiness enquiries per completed order, compared with a one-week baseline recorded by the same vendor. | A reduction of at least 25%. |
+| On-time hostel handovers | Pickups and returns completed within original confirmed windows, measured separately. Also report rescheduled and missed handovers. | At least 90% for each; provisional pilot target. |
 | Traceable handovers | Collected orders with staff identity, timestamp, and completed verification record. | 100%. |
 
 Report counts alongside percentages. If fewer than 30 orders complete during the pilot, treat the results as preliminary. Also record staff complaints, customer confusion, unresolved issues, and work done outside the tracker. A dashboard that looks complete while staff rely on a separate notebook is not evidence of adoption.
@@ -244,7 +258,8 @@ Report counts alongside percentages. If fewer than 30 orders complete during the
 
 The MVP is ready for a controlled pilot only when:
 
-- A vendor has agreed to use it and maintain the physical labels.
+- A vendor has agreed to use it, maintain labels, and operate the confirmed windows at permitted hostel collection points.
+- Capacity limits, rescheduling, missed handovers, and counter and hostel returns have been tested.
 - Student and staff access restrictions have been tested.
 - Order totals, payment reversals, and collection checks behave correctly.
 - Retried submissions and simultaneous staff edits do not corrupt records.
@@ -252,4 +267,6 @@ The MVP is ready for a controlled pilot only when:
 - The vendor has an outage procedure, a named complaint handler, and an agreed data-retention policy.
 
 At the end of the trial, the decision should depend on whether people actually use the record and whether it makes collection easier. More accounts or more features would not answer that question.
+
+
 
