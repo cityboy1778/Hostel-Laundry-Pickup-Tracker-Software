@@ -1,6 +1,7 @@
 # Hostel Laundry Pickup Tracker — System and Hosting Decisions
 
-**Course:** BU-SEN 209  
+**Name:** Kobani Mitchelle
+**Course:** BU-COS 209  
 **Assignment:** Second Assignment: Architectural Layers and Steps  
 **Member:** Member Two  
 **Date:** 1 December 2026  
